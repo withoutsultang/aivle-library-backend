@@ -149,7 +149,7 @@ public class BookServiceImpl implements BookService {
             case LATEST -> Sort.by(Sort.Direction.DESC, "bookCreated");
         };
 
-        Pageable pageable = PageRequest.of(page, size, sortOption);
+        Pageable pageable = PageRequest.of(page, size, sortOption.and(Sort.by("bookId")));
 
         return bookRepository.findAll(pageable)
                 .map(this::response);

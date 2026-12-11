@@ -112,3 +112,11 @@ Windows에서는 `.\gradlew.bat test bootJar`를 사용합니다. 현재 서버�
 - [검증 기록](docs/VERIFICATION.md) · [제3자 자료와 출처](docs/THIRD_PARTY.md)
 
 **김건우 · [GitHub](https://github.com/withoutsultang)** | KT AIVLE 팀 프로젝트 기반 개인 포트폴리오
+
+## 도서 목록 정렬 검증
+
+기본 정렬값이 같은 도서는 bookId 오름차순으로 순서가 결정됩니다. Java 17에서 다음 명령으로 네 정렬 방식의 첫 두 페이지가 같은 보조 키를 사용하는지 확인합니다.
+
+```sh
+./gradlew test --tests "*BookWorkflowTest.listingUsesUniqueTieBreakerAcrossPages"
+```
