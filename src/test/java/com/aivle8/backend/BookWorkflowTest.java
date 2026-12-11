@@ -2,6 +2,13 @@ package com.aivle8.backend;
 
 import com.aivle8.backend.controller.BookController;
 import com.aivle8.backend.domain.Book;
+import com.aivle8.backend.domain.enums.BookSortType;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import com.aivle8.backend.domain.User;
 import com.aivle8.backend.dto.*;
 import com.aivle8.backend.global.exception.CustomException;
@@ -32,6 +39,19 @@ class BookWorkflowTest {
         update = new BookUpdateRequestDto();
         update.setTitle("완성한 원고"); update.setContent("본문"); update.setDescription("소개");
     }
+    @ParameterizedTest
+    @CsvSource({"TITLE_ASC,title,ASC", "TITLE_DESC,title,DESC",
+                "LATEST,bookCreated,DESC", "POPULAR,viewCount,DESC"})
+    void listingUsesUniqueTieBreakerAcrossPages(BookSortType mode, String property, Sort.Direction direction) {
+        var controller = new BookController(service);
+        when(books.findAll(any(Pageable.class))).thenReturn(Page.empty());
+        var expectedOrder = Sort.by(direction, property).and(Sort.by("bookId"));
+        for (int page = 0; page < 2; page++) {
+            controller.getBooks(mode, page, 2);
+            verify(books).findAll(PageRequest.of(page, 2, expectedOrder));
+        }
+    }
+
     @Test void anotherAuthorCannotModifyBookOrStorage() {
         assertThrows(CustomException.class, () -> service.updateBook(1L, update, 8L));
         verifyNoInteractions(storage);
